@@ -1,0 +1,40 @@
+import streamlit as st
+import google.generativeai as genai
+
+# --- CẤU HÌNH ---
+# Bạn dán API Key lấy từ https://aistudio.google.com/app/apikey vào đây
+GEMINI_API_KEY = "DÁN_API_KEY_CỦA_BẠN_VÀO_ĐÂY"
+
+st.set_page_config(page_title="Ann's Content Tool", layout="wide")
+st.title("🚀 App Tạo Kịch Bản & Ảnh Quảng Cáo (Free)")
+
+# Khởi tạo Gemini
+if GEMINI_API_KEY != "DÁN_API_KEY_CỦA_BẠN_VÀO_ĐÂY":
+    genai.configure(api_key=GEMINI_API_KEY)
+else:
+    st.error("Vui lòng dán API Key Gemini vào mã nguồn!")
+
+col1, col2 = st.columns([1, 1])
+
+with col1:
+    st.header("📝 Viết Kịch Bản")
+    topic = st.text_input("Chủ đề quảng cáo:", placeholder="Ví dụ: Review nồi inox")
+    if st.button("Tạo kịch bản"):
+        model = genai.GenerativeModel('gemini-1.5-flash')
+        prompt = f"Viết kịch bản video marketing 15 giây cho: {topic}. Ngôn ngữ tiếng Việt, hấp dẫn."
+        response = model.generate_content(prompt)
+        st.session_state['result_text'] = response.text
+
+    if 'result_text' in st.session_state:
+        st.text_area("Kết quả:", st.session_state['result_text'], height=350)
+
+with col2:
+    st.header("🖼️ Tạo Ảnh Minh Họa")
+    img_prompt = st.text_input("Mô tả hình ảnh (Tiếng Anh sẽ đẹp hơn):")
+    if st.button("Tạo ảnh (Miễn phí 100%)"):
+        if img_prompt:
+            encoded_prompt = img_prompt.replace(" ", "%20")
+            # Dùng nguồn ảnh miễn phí không cần Key
+            image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=1024&height=1024&model=flux&nologo=true"
+            st.image(image_url, caption="Ảnh tạo bởi FLUX Model")
+            st.success("Tạo ảnh thành công!")
